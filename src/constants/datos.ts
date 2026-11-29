@@ -14,11 +14,46 @@ export interface Aviso {
   icono: string;
   colorIcono: string;
   pregunta?: string;
+  respuesta?: string;
   senas?: string;
   notificacion?: string;
 }
 
-export const avisos: Aviso[] = [
+/* Lo que el formulario entrega al guardar */
+export type DatosAviso = Pick<
+  Aviso,
+  | 'estado'
+  | 'objeto'
+  | 'categoria'
+  | 'lugar'
+  | 'fecha'
+  | 'ubicacion'
+  | 'pregunta'
+  | 'respuesta'
+  | 'senas'
+>;
+
+/* Ícono y color de cada categoría */
+const estilos: Record<string, { icono: string; color: string }> = {
+  Electrónicos: { icono: 'cellphone', color: '#5C7CFA' },
+  Documentos: { icono: 'card-account-details', color: '#F59F00' },
+  Accesorios: { icono: 'bag-personal', color: '#3B5BDB' },
+  Ropa: { icono: 'tshirt-crew', color: '#E64980' },
+  Otros: { icono: 'package-variant', color: '#868E96' },
+};
+
+export const categorias = Object.keys(estilos);
+export const estiloPorCategoria = (categoria: string) =>
+  estilos[categoria] ?? estilos.Otros;
+
+export const fechaHoy = () => {
+  const d = new Date();
+  const dia = String(d.getDate()).padStart(2, '0');
+  const mes = String(d.getMonth() + 1).padStart(2, '0');
+  return `${dia}/${mes}/${d.getFullYear()}`;
+};
+
+export const avisosIniciales: Aviso[] = [
   {
     id: '1',
     objeto: 'Mochila universitaria',
@@ -46,6 +81,7 @@ export const avisos: Aviso[] = [
     icono: 'cellphone',
     colorIcono: '#2B2B3C',
     pregunta: '¿Qué fondo de pantalla tiene?',
+    respuesta: 'Una playa',
   },
   {
     id: '3',
@@ -60,6 +96,7 @@ export const avisos: Aviso[] = [
     icono: 'card-account-details',
     colorIcono: '#F59F00',
     pregunta: '¿De qué color es la funda?',
+    respuesta: 'Azul',
   },
   {
     id: '4',
@@ -74,6 +111,7 @@ export const avisos: Aviso[] = [
     icono: 'headphones',
     colorIcono: '#868E96',
     pregunta: '¿Qué tiene grabado el estuche?',
+    respuesta: 'Un rayo',
     notificacion: '1 solicitud',
   },
   {
@@ -90,6 +128,3 @@ export const avisos: Aviso[] = [
     senas: 'Nombre "Vale" escrito con marcador en la tapa',
   },
 ];
-
-export const buscarAviso = (id: string) =>
-  avisos.find(a => a.id === id) ?? avisos[0];

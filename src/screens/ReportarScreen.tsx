@@ -10,21 +10,27 @@ import ResumenAviso from '../components/ResumenAviso';
 import BotonGradiente from '../components/BotonGradiente';
 import { Campo, SelectorUbicacion } from '../components/FormularioAviso';
 import { colores } from '../constants/colores';
-import { buscarAviso, Ubicacion } from '../constants/datos';
 import { RootStackParamList } from '../navigation/types';
+import { Ubicacion } from '../constants/datos';
+import { useAvisos } from '../context/AvisosContext';
 
 export default function ReportarScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<RouteProp<RootStackParamList, 'Reportar'>>();
   const insets = useSafeAreaInsets();
-  const aviso = buscarAviso(route.params.id);
+  const { obtener } = useAvisos();
+  const aviso = obtener(route.params.id);
 
   const [coincide, setCoincide] = useState(false);
   const [ubicacion, setUbicacion] = useState<Ubicacion>('En la oficina');
   const [nota, setNota] = useState('');
   const [error, setError] = useState(false);
   const [mensaje, setMensaje] = useState('');
+
+  if (!aviso) {
+    return null;
+  }
 
   const enviar = () => {
     if (!coincide) {

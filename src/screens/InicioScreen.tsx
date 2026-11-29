@@ -6,8 +6,9 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Encabezado from '../components/Encabezado';
 import AvisoCard from '../components/AvisoCard';
 import { colores } from '../constants/colores';
-import { avisos, Estado } from '../constants/datos';
 import { RootStackParamList } from '../navigation/types';
+import { Estado } from '../constants/datos';
+import { useAvisos } from '../context/AvisosContext';
 
 type Filtro = 'Todos' | Estado;
 const filtros: Filtro[] = ['Todos', 'Perdido', 'Encontrado'];
@@ -16,6 +17,7 @@ export default function InicioScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [filtro, setFiltro] = useState<Filtro>('Todos');
+  const { avisos } = useAvisos();
 
   const lista =
     filtro === 'Todos' ? avisos : avisos.filter(a => a.estado === filtro);

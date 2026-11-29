@@ -14,15 +14,19 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Etiqueta from '../components/Etiqueta';
 import BotonGradiente from '../components/BotonGradiente';
 import { colores } from '../constants/colores';
-import { buscarAviso } from '../constants/datos';
 import { RootStackParamList } from '../navigation/types';
+import { useAvisos } from '../context/AvisosContext';
 
 export default function DetalleScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<RouteProp<RootStackParamList, 'Detalle'>>();
   const insets = useSafeAreaInsets();
-  const aviso = buscarAviso(route.params.id);
+  const { obtener } = useAvisos();
+  const aviso = obtener(route.params.id);
+  if (!aviso) {
+    return null;
+  }
   const esEncontrado = aviso.estado === 'Encontrado';
 
   const filas = [

@@ -9,7 +9,7 @@ import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import BotonGradiente from '../components/BotonGradiente';
 import { colores, degradado } from '../constants/colores';
-import { buscarAviso } from '../constants/datos';
+import { useAvisos } from '../context/AvisosContext';
 import { RootStackParamList } from '../navigation/types';
 
 const confeti = [
@@ -29,8 +29,13 @@ export default function RetiroScreen() {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<RouteProp<RootStackParamList, 'Retiro'>>();
   const insets = useSafeAreaInsets();
-  const aviso = buscarAviso(route.params.id);
+  const { obtener } = useAvisos();
+  const aviso = obtener(route.params.id);
   const [mensaje, setMensaje] = useState('');
+
+  if (!aviso) {
+    return null;
+  }
 
   return (
     <View style={styles.pantalla}>

@@ -7,8 +7,9 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Encabezado from '../components/Encabezado';
 import AvisoCard from '../components/AvisoCard';
 import { colores } from '../constants/colores';
-import { avisos, Aviso } from '../constants/datos';
 import { RootStackParamList } from '../navigation/types';
+import { Aviso } from '../constants/datos';
+import { useAvisos } from '../context/AvisosContext';
 
 type TipoDialogo = 'eliminar' | 'hallazgo' | 'solicitud' | null;
 
@@ -16,7 +17,8 @@ export default function MisAvisosScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const [lista, setLista] = useState<Aviso[]>(avisos.filter(a => a.esMio));
+  const { avisos, eliminar: eliminarAviso, actualizar } = useAvisos();
+  const lista = avisos.filter(a => a.esMio);
   const [dialogo, setDialogo] = useState<TipoDialogo>(null);
   const [seleccionado, setSeleccionado] = useState<Aviso | null>(null);
   const [mensaje, setMensaje] = useState('');
@@ -29,7 +31,7 @@ export default function MisAvisosScreen() {
 
   const eliminar = () => {
     if (seleccionado) {
-      setLista(prev => prev.filter(a => a.id !== seleccionado.id));
+      eliminarAviso(seleccionado.id);
     }
     cerrar();
     setMensaje('Aviso eliminado');
@@ -37,11 +39,7 @@ export default function MisAvisosScreen() {
 
   const responderSolicitud = (aprobada: boolean) => {
     if (seleccionado) {
-      setLista(prev =>
-        prev.map(a =>
-          a.id === seleccionado.id ? { ...a, notificacion: undefined } : a,
-        ),
-      );
+      actualizar(seleccionado.id, { notificacion: undefined });
     }
     cerrar();
     setMensaje(

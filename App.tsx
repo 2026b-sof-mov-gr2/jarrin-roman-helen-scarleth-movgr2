@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PaperProvider, MD3LightTheme } from 'react-native-paper';
 import AppNavigator from './src/navigation/AppNavigator';
 import { colores } from './src/constants/colores';
+import { AvisosProvider } from './src/context/AvisosContext';
 
 const tema = {
   ...MD3LightTheme,
@@ -21,10 +22,12 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <PaperProvider theme={tema}>
-        <NavigationContainer>
-          <StatusBar barStyle="light-content" />
-          <AppNavigator />
-        </NavigationContainer>
+        <AvisosProvider>
+          <NavigationContainer>
+            <StatusBar barStyle="light-content" />
+            <AppNavigator />
+          </NavigationContainer>
+        </AvisosProvider>
       </PaperProvider>
     </SafeAreaProvider>
   );

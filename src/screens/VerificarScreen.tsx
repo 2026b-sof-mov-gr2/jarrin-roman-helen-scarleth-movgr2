@@ -10,7 +10,7 @@ import ResumenAviso from '../components/ResumenAviso';
 import BotonGradiente from '../components/BotonGradiente';
 import { Campo } from '../components/FormularioAviso';
 import { colores } from '../constants/colores';
-import { buscarAviso } from '../constants/datos';
+import { useAvisos } from '../context/AvisosContext';
 import { RootStackParamList } from '../navigation/types';
 
 export default function VerificarScreen() {
@@ -18,11 +18,15 @@ export default function VerificarScreen() {
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<RouteProp<RootStackParamList, 'Verificar'>>();
   const insets = useSafeAreaInsets();
-  const aviso = buscarAviso(route.params.id);
+  const { obtener } = useAvisos();
+  const aviso = obtener(route.params.id);
 
   const [respuesta, setRespuesta] = useState('');
   const [error, setError] = useState(false);
   const [mensaje, setMensaje] = useState('');
+  if (!aviso) {
+    return null;
+  }
 
   const enviar = () => {
     if (!respuesta.trim()) {

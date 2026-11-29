@@ -2,11 +2,11 @@
 
 > **Encuentra lo que perdiste, devuelve lo que encontraste.**
 
-- Helen Jarrín
+- Helen Jarrin
 
 Aplicación móvil universitaria desarrollada en **React Native + TypeScript** que centraliza los avisos de objetos perdidos y encontrados en el campus, muestra dónde está cada objeto y permite verificar al dueño antes de entregarlo.
 
-Proyecto de la actividad **"De la Servilleta a la IA"**: del boceto en papel al prototipo de alta fidelidad generado con IA y, finalmente, a las interfaces construidas con componentes nativos.
+Incluye un **CRUD funcional en memoria**: los avisos se pueden crear, consultar, editar y eliminar, y los cambios se reflejan al instante en todas las pantallas.
 
 ---
 
@@ -24,12 +24,19 @@ Proyecto de la actividad **"De la Servilleta a la IA"**: del boceto en papel al 
     - [Fase 4: Implementación en React Native](#fase-4-implementación-en-react-native)
   - [Pantallas](#pantallas)
   - [Interacciones obligatorias](#interacciones-obligatorias)
+  - [CRUD en memoria](#crud-en-memoria)
+    - [Operaciones](#operaciones)
+    - [Fragmento del Context](#fragmento-del-context)
+    - [Uso desde una pantalla](#uso-desde-una-pantalla)
+    - [Un solo formulario para Create y Update](#un-solo-formulario-para-create-y-update)
+  - [Validaciones](#validaciones)
   - [Recorridos de usuario](#recorridos-de-usuario)
   - [Inventario técnico](#inventario-técnico)
   - [Tecnologías](#tecnologías)
   - [Estructura del proyecto](#estructura-del-proyecto)
   - [Cómo ejecutar el proyecto](#cómo-ejecutar-el-proyecto)
-  - [Video de presentación](#video-de-presentación)
+  - [Pruebas realizadas](#pruebas-realizadas)
+  - [🎥 Video de presentación](#-video-de-presentación)
   - [Reflexión](#reflexión)
 
 ---
@@ -47,8 +54,6 @@ Cuando un estudiante pierde o encuentra un objeto en el campus:
 ---
 
 ## La solución
-
-**Objetos Perdidos** reemplaza el caos del grupo de WhatsApp con:
 
 | Problema                                     | Solución en la app                                                         |
 | -------------------------------------------- | -------------------------------------------------------------------------- |
@@ -98,8 +103,6 @@ Se escribió un prompt por pantalla con tres partes:
 2. **Componentes:** lista de elementos de arriba hacia abajo, con su inspiración real.
 3. **Estética:** un **bloque de estilo idéntico** en los 8 prompts, para que todas las pantallas parezcan de la misma app.
 
-**Paleta de colores**
-
 | Uso                      | Color                        |
 | ------------------------ | ---------------------------- |
 | Color principal          | Violeta eléctrico `#6C3BFF`  |
@@ -126,7 +129,7 @@ Se escribió un prompt por pantalla con tres partes:
 
 ### Fase 4: Implementación en React Native
 
-Las pantallas se construyeron en **React Native con TypeScript**, reutilizando componentes para mantener la coherencia visual del diseño con IA.
+Primero se construyeron las interfaces, reutilizando componentes para mantener la coherencia visual del diseño con IA. Después se conectaron todas las pantallas a un **almacén compartido en memoria** para que el CRUD sea funcional.
 
 ---
 
@@ -166,12 +169,12 @@ Las pantallas se construyeron en **React Native con TypeScript**, reutilizando c
 
 ## Interacciones obligatorias
 
-| Interacción                                  | Dónde                                                     | Resultado                                                                              |
-| -------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **Click en ítem → Formulario de Update**     | Tocar una tarjeta en _Mis avisos_                         | Abre **Editar aviso** con los datos cargados                                           |
-| **Click en FAB → Formulario de Create**      | Botón **+** en _Inicio_ o _Mis avisos_                    | Abre **Nuevo aviso** vacío                                                             |
-| **Long press → Confirmación y Toast**        | Mantener presionada una tarjeta en _Mis avisos_           | Diálogo **"¿Eliminar aviso?"** → mensaje **"Aviso eliminado"** y la tarjeta desaparece |
-| **Botón destructivo → Confirmación y Toast** | **"Marcar como devuelto / recuperado"** en _Editar aviso_ | Diálogo **"¿Ya lo devolviste?"** → mensaje **"¡Objeto devuelto!"**                     |
+| Interacción                                  | Dónde                                                     | Resultado                                                                                |
+| -------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Click en ítem → Formulario de Update**     | Tocar una tarjeta en _Mis avisos_                         | Abre **Editar aviso** con los datos cargados                                             |
+| **Click en FAB → Formulario de Create**      | Botón **+** en _Inicio_ o _Mis avisos_                    | Abre **Nuevo aviso** vacío                                                               |
+| **Long press → Confirmación y Toast**        | Mantener presionada una tarjeta en _Mis avisos_           | Diálogo **"¿Eliminar aviso?"** → mensaje **"Aviso eliminado"** y la tarjeta desaparece   |
+| **Botón destructivo → Confirmación y Toast** | **"Marcar como devuelto / recuperado"** en _Editar aviso_ | Diálogo **"¿Ya lo devolviste?"** → mensaje **"¡Objeto devuelto!"** y el aviso se elimina |
 
 <table>
   <tr>
@@ -184,16 +187,102 @@ Las pantallas se construyeron en **React Native con TypeScript**, reutilizando c
 
 ---
 
+## CRUD en memoria
+
+Todas las pantallas comparten **una misma lista de avisos** guardada en un **Context de React** (`AvisosContext`). Cuando una pantalla crea, edita o elimina un aviso, el cambio se ve de inmediato en todas las demás.
+
+### Operaciones
+
+| Operación  | Función                   | Pantalla                                     | Qué hace                                                                                                                     |
+| ---------- | ------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Create** | `crear(datos)`            | Nuevo aviso                                  | Genera un `id` único, asigna el ícono y el color según la categoría y agrega el aviso **al inicio** de la lista              |
+| **Read**   | `avisos`                  | Inicio, Mis avisos                           | Muestra la lista. _Mis avisos_ filtra solo los del usuario (`esMio`)                                                         |
+| **Read**   | `obtener(id)`             | Detalle, Editar, Verificar, Retiro, Reportar | Busca un aviso por su `id`                                                                                                   |
+| **Update** | `actualizar(id, cambios)` | Editar aviso, Mis avisos                     | Modifica los campos. Si cambia la categoría, también cambia el ícono. Aprobar o rechazar una solicitud quita la notificación |
+| **Delete** | `eliminar(id)`            | Mis avisos, Editar aviso                     | Quita el aviso de la lista tras la confirmación                                                                              |
+
+### Fragmento del Context
+
+```tsx
+const [avisos, setAvisos] = useState<Aviso[]>(avisosIniciales);
+
+// CREATE
+const crear = (datos: DatosAviso) => {
+  const estilo = estiloPorCategoria(datos.categoria);
+  const nuevo: Aviso = {
+    ...datos,
+    id: Date.now().toString(),
+    publicadoPor: 'Tú',
+    esMio: true,
+    icono: estilo.icono,
+    colorIcono: estilo.color,
+  };
+  setAvisos(prev => [nuevo, ...prev]);
+};
+
+// UPDATE
+const actualizar = (id: string, cambios: Partial<Aviso>) => {
+  setAvisos(prev => prev.map(a => (a.id === id ? { ...a, ...cambios } : a)));
+};
+
+// DELETE
+const eliminar = (id: string) => {
+  setAvisos(prev => prev.filter(a => a.id !== id));
+};
+```
+
+### Uso desde una pantalla
+
+```tsx
+const { avisos, crear, actualizar, eliminar } = useAvisos();
+```
+
+### Un solo formulario para Create y Update
+
+`FormularioAviso` se usa en **Nuevo aviso** (vacío) y en **Editar aviso** (con los datos cargados). Al guardar entrega un objeto `DatosAviso`, y cada pantalla decide si lo **crea** o lo **actualiza**.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/capturas/crud-validacion.png" width="200"/><br/><b>Validación al crear</b></td>
+    <td align="center"><img src="docs/capturas/crud-creado.png" width="200"/><br/><b>Aviso creado en la lista</b></td>
+  </tr>
+</table>
+
+> **Datos en memoria:** los cambios duran mientras la app está abierta. Al recargarla, vuelven los 5 avisos de ejemplo definidos en `datos.ts`. No hay conexión a una base de datos.
+
+---
+
+## Validaciones
+
+El formulario no permite guardar si faltan datos obligatorios: marca el campo en rojo y muestra un mensaje.
+
+| Campo                    | Obligatorio cuando…        | Mensaje                                 |
+| ------------------------ | -------------------------- | --------------------------------------- |
+| Objeto                   | Siempre                    | _Escribe qué objeto es_                 |
+| Categoría                | Siempre                    | _Elige una categoría_                   |
+| Lugar                    | Siempre                    | _Indica dónde fue_                      |
+| Pregunta de verificación | El aviso es **Encontrado** | _Escribe una pregunta para el dueño_    |
+| Respuesta (oculta)       | El aviso es **Encontrado** | _Escribe la respuesta correcta_         |
+| Señas particulares       | El aviso es **Perdido**    | _Describe algo que ayude a reconocerlo_ |
+
+Otras validaciones:
+
+- **Verificar dueño:** no permite enviar una respuesta vacía.
+- **Reportar hallazgo:** exige marcar _"Coincide con las señas"_ antes de enviar.
+
+---
+
 ## Recorridos de usuario
 
 ```
 Recorrido 1: Encontrar mi objeto
 Inicio → Detalle → [Es mío] → Verificar dueño → Código de retiro
 
-Recorrido 2: Publicar y gestionar
-Mis avisos → [+] → Nuevo aviso
-Mis avisos → [tocar tarjeta] → Editar aviso → [Marcar como devuelto]
-Mis avisos → [mantener presionado] → ¿Eliminar aviso?
+Recorrido 2: Publicar y gestionar (CRUD)
+Inicio / Mis avisos → [+] → Nuevo aviso → Publicar             (Create)
+Mis avisos → [tocar tarjeta] → Editar aviso → Guardar cambios   (Update)
+Mis avisos → [mantener presionado] → ¿Eliminar aviso?           (Delete)
+Editar aviso → [Marcar como devuelto] → ¿Ya lo devolviste?      (Delete)
 
 Recorrido 3: Avisar que lo encontré
 Inicio → Detalle → [Lo encontré] → Reportar hallazgo
@@ -212,6 +301,7 @@ Inicio → Detalle → [Lo encontré] → Reportar hallazgo
 | Etiqueta de estado      | `Chip` pequeño               | `Etiqueta` (propio)                      | Estado de pedido en Rappi           |
 | Botón flotante          | `FloatingActionButton`       | `FAB`                                    | Nuevo chat en WhatsApp              |
 | Campos de texto         | `TextInputLayout`            | `TextInput` (outlined)                   | Registro de Google                  |
+| Mensajes de error       | `TextInputLayout.setError`   | `HelperText`                             | Formularios de Google               |
 | Respuesta oculta        | `TextInputLayout` (password) | `TextInput secureTextEntry`              | Contraseña de Instagram             |
 | Categoría               | `ExposedDropdownMenu`        | `Menu`                                   | Elegir país en un formulario        |
 | Perdí / Encontré        | `MaterialButtonToggleGroup`  | `SegmentedButtons`                       | Ida / Ida y vuelta en vuelos        |
@@ -233,6 +323,7 @@ Inicio → Detalle → [Lo encontré] → Reportar hallazgo
 | -------------------------------------------------- | ------------------------------------------------------------------ |
 | **React Native (CLI)**                             | Framework multiplataforma (Android e iOS)                          |
 | **TypeScript**                                     | Tipado de datos, pantallas y parámetros de navegación              |
+| **React Context + useState**                       | Almacén en memoria compartido para el CRUD                         |
 | **React Navigation**                               | Menú inferior (`bottom-tabs`) y pila de pantallas (`native-stack`) |
 | **React Native Paper**                             | Componentes de Material Design 3                                   |
 | **react-native-vector-icons**                      | Íconos (Material Community Icons)                                  |
@@ -247,8 +338,10 @@ Inicio → Detalle → [Lo encontré] → Reportar hallazgo
 
 ```
 ObjetosPerdidos/
-├── App.tsx                         # Tema, proveedores y navegación raíz
+├── App.tsx                         # Tema, proveedores (Paper, Avisos) y navegación
 └── src/
+    ├── context/
+    │   └── AvisosContext.tsx       # CRUD en memoria: crear, obtener, actualizar, eliminar
     ├── navigation/
     │   ├── AppNavigator.tsx        # Pila de pantallas
     │   ├── TabsNavigator.tsx       # Menú inferior
@@ -259,16 +352,12 @@ ObjetosPerdidos/
     │   ├── AvisoCard.tsx           # Tarjeta de la lista (tap y long press)
     │   ├── Etiqueta.tsx            # Píldora Perdido / Encontrado
     │   ├── BotonGradiente.tsx      # Botón principal
-    │   ├── FormularioAviso.tsx     # Formulario compartido (Create y Update)
+    │   ├── FormularioAviso.tsx     # Formulario compartido (Create y Update) con validación
     │   └── ResumenAviso.tsx        # Tarjeta compacta del objeto
     └── constants/
         ├── colores.ts              # Paleta de colores
-        └── datos.ts                # Datos de ejemplo
+        └── datos.ts                # Tipos, categorías y datos iniciales
 ```
-
-**Componentes reutilizables:** el encabezado, el botón principal y la tarjeta se usan en casi todas las pantallas, y un solo `FormularioAviso` sirve para **crear y editar**.
-
-> **Nota:** el proyecto es un prototipo de interfaces. Los datos son de ejemplo (`datos.ts`) y no hay conexión a una base de datos.
 
 ---
 
@@ -287,19 +376,37 @@ npm start
 npm run android
 ```
 
+> **Si aparece `device offline`:** en Android Studio → Device Manager → ⋮ → **Cold Boot Now**, espera a que el emulador encienda por completo y vuelve a ejecutar `npm run android`.
+
 ---
 
-## Video de presentación
+## Pruebas realizadas
 
-▶️ [Ver video de la presentación](PEGA_AQUI_EL_ENLACE_DEL_VIDEO)
+| Operación | Prueba                             | Resultado esperado                             | ✔   |
+| --------- | ---------------------------------- | ---------------------------------------------- | --- |
+| Create    | Publicar con el formulario vacío   | Los campos obligatorios se marcan en rojo      | ✅  |
+| Create    | Publicar un aviso completo         | Aparece primero en Inicio y en Mis avisos      | ✅  |
+| Read      | Filtrar por Perdidos / Encontrados | La lista se filtra según el estado             | ✅  |
+| Read      | Abrir el detalle de un aviso       | Muestra los datos y el botón correcto          | ✅  |
+| Update    | Editar el lugar y la categoría     | La tarjeta muestra los datos y el ícono nuevos | ✅  |
+| Update    | Aprobar una solicitud              | Desaparece la notificación amarilla            | ✅  |
+| Delete    | Mantener presionado → Eliminar     | El aviso desaparece de todas las listas        | ✅  |
+| Delete    | Marcar como devuelto → Sí          | Regresa a la lista y el aviso ya no está       | ✅  |
+
+---
+
+## 🎥 Video de presentación
+
+▶️ [Ver video de la presentación](https://epnecuador-my.sharepoint.com/:v:/r/personal/helen_jarrin_epn_edu_ec/_layouts/15/stream.aspx?id=%2Fpersonal%2Fhelen_jarrin_epn_edu_ec%2FDocuments%2FAM%2FEXAMEN_ObjetosPerdidos.webm&share=cQr8ixJRooZKSbyLeWqeSRAKEgUDny0lgqvFw8bhQYaiDTJQpw&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0)
 
 ---
 
 ## Reflexión
 
-- **Lo que funcionó:** repetir el mismo bloque de estilo en todos los prompts hizo que las pantallas generadas con IA fueran coherentes. Esa misma paleta se trasladó a `colores.ts`, así que el código respeta el diseño.
-- **Lo que la IA no muestra:** una imagen enseña cómo se ve la app, pero no cómo se comporta. El mantener presionado, los diálogos de confirmación y los mensajes se definieron en los bocetos y se construyeron en el código.
-- **El boceto primero:** dibujar en papel obligó a pensar la lógica antes que los colores. Así se detectaron incoherencias, como que el formulario de editar no tenía los mismos campos que el de crear, o que se necesitaba una pantalla para _reportar un hallazgo_.
-- **Las apps no se dibujan, se ensamblan:** con pocas piezas reutilizables (encabezado, tarjeta, etiqueta, botón y formulario) se construyeron 9 pantallas.
+- **Lo que funcionó:** repetir el mismo bloque de estilo en todos los prompts hizo que las pantallas generadas con IA fueran coherentes. Esa paleta se trasladó a `colores.ts`, así que el código respeta el diseño.
+- **Lo que la IA no muestra:** una imagen enseña cómo se ve la app, pero no cómo se comporta. El mantener presionado, los diálogos de confirmación, los mensajes y las validaciones se definieron en los bocetos y se construyeron en el código.
+- **El boceto primero:** dibujar en papel obligó a pensar la lógica antes que los colores. Así se detectaron incoherencias, como que el formulario de editar no tenía los mismos campos que el de crear.
+- **Un estado compartido:** al principio cada pantalla tenía sus propios datos, y crear un aviso no se veía en las demás. Centralizar la lista en un Context resolvió el problema: una sola fuente de datos para toda la app.
+- **Las apps no se dibujan, se ensamblan:** con pocas piezas reutilizables (encabezado, tarjeta, etiqueta, botón y un solo formulario para crear y editar) se construyeron 9 pantallas con un CRUD completo.
 
 ---

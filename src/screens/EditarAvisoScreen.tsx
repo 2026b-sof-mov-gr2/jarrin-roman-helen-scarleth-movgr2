@@ -5,26 +5,44 @@ import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import Encabezado from '../components/Encabezado';
 import FormularioAviso from '../components/FormularioAviso';
 import { colores } from '../constants/colores';
-import { buscarAviso } from '../constants/datos';
+import { DatosAviso } from '../constants/datos';
+import { useAvisos } from '../context/AvisosContext';
 import { RootStackParamList } from '../navigation/types';
 
 export default function EditarAvisoScreen() {
   const navigation = useNavigation();
   const route = useRoute<RouteProp<RootStackParamList, 'EditarAviso'>>();
-  const aviso = buscarAviso(route.params.id);
+  const { obtener, actualizar, eliminar } = useAvisos();
+  const aviso = obtener(route.params.id);
 
   const [dialogo, setDialogo] = useState(false);
   const [mensaje, setMensaje] = useState('');
+
+  if (!aviso) {
+    return null;
+  }
 
   const esEncontrado = aviso.estado === 'Encontrado';
   const textoBoton = esEncontrado
     ? 'Marcar como devuelto'
     : 'Marcar como recuperado';
 
+  // UPDATE
+  const guardar = (datos: DatosAviso) => {
+    actualizar(aviso.id, datos);
+    setMensaje('Cambios guardados');
+    setTimeout(() => navigation.goBack(), 1200);
+  };
+
+  // DELETE (botón destructivo)
   const confirmar = () => {
+    const id = aviso.id;
     setDialogo(false);
     setMensaje(esEncontrado ? '¡Objeto devuelto!' : '¡Objeto recuperado!');
-    setTimeout(() => navigation.goBack(), 1500);
+    setTimeout(() => {
+      navigation.goBack();
+      eliminar(id);
+    }, 1300);
   };
 
   return (
@@ -35,7 +53,7 @@ export default function EditarAvisoScreen() {
         aviso={aviso}
         textoBoton="Guardar cambios"
         iconoBoton="content-save-outline"
-        onGuardar={() => setMensaje('Cambios guardados')}
+        onGuardar={guardar}
       >
         <Button
           mode="outlined"

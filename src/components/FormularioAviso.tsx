@@ -1,22 +1,26 @@
 import React, { useState, ReactNode } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { TextInput, SegmentedButtons, Menu } from 'react-native-paper';
+import {
+  TextInput,
+  SegmentedButtons,
+  Menu,
+  HelperText,
+} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BotonGradiente from './BotonGradiente';
 import Etiqueta from './Etiqueta';
 import { colores } from '../constants/colores';
-import { Aviso, Estado, Ubicacion } from '../constants/datos';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  Aviso,
+  DatosAviso,
+  Estado,
+  Ubicacion,
+  categorias,
+  fechaHoy,
+} from '../constants/datos';
 
-const categorias = [
-  'Electrónicos',
-  'Documentos',
-  'Accesorios',
-  'Ropa',
-  'Otros',
-];
-
-/* Campo de texto con el estilo de la app (se reutiliza en otras pantallas) */
+/* Campo de texto con el estilo de la app */
 export function Campo(props: React.ComponentProps<typeof TextInput>) {
   return (
     <TextInput
@@ -30,7 +34,7 @@ export function Campo(props: React.ComponentProps<typeof TextInput>) {
   );
 }
 
-/* Selector "¿Dónde está ahora?" (se reutiliza en Reportar hallazgo) */
+/* Selector "¿Dónde está ahora?" */
 export function SelectorUbicacion({
   valor,
   onCambiar,
@@ -87,11 +91,19 @@ export function SelectorUbicacion({
   );
 }
 
+type CampoValidado =
+  | 'objeto'
+  | 'categoria'
+  | 'lugar'
+  | 'pregunta'
+  | 'respuesta'
+  | 'senas';
+
 interface Props {
   aviso?: Aviso;
   textoBoton: string;
   iconoBoton: string;
-  onGuardar: () => void;
+  onGuardar: (datos: DatosAviso) => void;
   children?: ReactNode;
 }
 
@@ -103,19 +115,54 @@ export default function FormularioAviso({
   children,
 }: Props) {
   const insets = useSafeAreaInsets();
+
   const [tipo, setTipo] = useState<Estado>(aviso?.estado ?? 'Encontrado');
   const [objeto, setObjeto] = useState(aviso?.objeto ?? '');
   const [categoria, setCategoria] = useState(aviso?.categoria ?? '');
   const [lugar, setLugar] = useState(aviso?.lugar ?? '');
-  const [fecha] = useState(aviso?.fecha ?? '21/11/2026');
+  const [fecha] = useState(aviso?.fecha ?? fechaHoy());
   const [ubicacion, setUbicacion] = useState<Ubicacion>(
     aviso?.ubicacion ?? 'Lo tengo yo',
   );
   const [pregunta, setPregunta] = useState(aviso?.pregunta ?? '');
-  const [respuesta, setRespuesta] = useState(aviso ? 'secreto' : '');
+  const [respuesta, setRespuesta] = useState(aviso?.respuesta ?? '');
   const [senas, setSenas] = useState(aviso?.senas ?? '');
   const [verRespuesta, setVerRespuesta] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
+  const [errores, setErrores] = useState<
+    Partial<Record<CampoValidado, boolean>>
+  >({});
+
+  const limpiar = (campo: CampoValidado) =>
+    setErrores(prev => ({ ...prev, [campo]: false }));
+
+  const guardar = () => {
+    const encontrado = tipo === 'Encontrado';
+    const nuevosErrores = {
+      objeto: !objeto.trim(),
+      categoria: !categoria,
+      lugar: !lugar.trim(),
+      pregunta: encontrado && !pregunta.trim(),
+      respuesta: encontrado && !respuesta.trim(),
+      senas: !encontrado && !senas.trim(),
+    };
+    setErrores(nuevosErrores);
+    if (Object.values(nuevosErrores).some(Boolean)) {
+      return;
+    }
+
+    onGuardar({
+      estado: tipo,
+      objeto: objeto.trim(),
+      categoria,
+      lugar: lugar.trim(),
+      fecha,
+      ubicacion: encontrado ? ubicacion : undefined,
+      pregunta: encontrado ? pregunta.trim() : undefined,
+      respuesta: encontrado ? respuesta.trim() : undefined,
+      senas: encontrado ? undefined : senas.trim(),
+    });
+  };
 
   return (
     <ScrollView
@@ -125,7 +172,6 @@ export default function FormularioAviso({
       ]}
       keyboardShouldPersistTaps="handled"
     >
-      {/* Foto */}
       {aviso ? (
         <View
           style={[styles.foto, { backgroundColor: aviso.colorIcono + '22' }]}
@@ -142,7 +188,6 @@ export default function FormularioAviso({
         </Pressable>
       )}
 
-      {/* Perdí / Encontré (solo al crear) o etiqueta (al editar) */}
       {aviso ? (
         <View style={styles.etiqueta}>
           <Etiqueta estado={tipo} />
@@ -177,11 +222,20 @@ export default function FormularioAviso({
       )}
 
       <Campo
-        label="Objeto"
+        label="Objeto *"
         value={objeto}
-        onChangeText={setObjeto}
+        onChangeText={t => {
+          setObjeto(t);
+          limpiar('objeto');
+        }}
+        error={errores.objeto}
         left={<TextInput.Icon icon="tag-outline" />}
       />
+      {errores.objeto && (
+        <HelperText type="error" style={styles.error}>
+          Escribe qué objeto es
+        </HelperText>
+      )}
 
       <Menu
         visible={menuVisible}
@@ -192,9 +246,10 @@ export default function FormularioAviso({
           <Pressable onPress={() => setMenuVisible(true)}>
             <View pointerEvents="none">
               <Campo
-                label="Categoría"
+                label="Categoría *"
                 value={categoria}
                 editable={false}
+                error={errores.categoria}
                 left={<TextInput.Icon icon="shape-outline" />}
                 right={<TextInput.Icon icon="menu-down" />}
               />
@@ -208,18 +263,34 @@ export default function FormularioAviso({
             title={c}
             onPress={() => {
               setCategoria(c);
+              limpiar('categoria');
               setMenuVisible(false);
             }}
           />
         ))}
       </Menu>
+      {errores.categoria && (
+        <HelperText type="error" style={styles.error}>
+          Elige una categoría
+        </HelperText>
+      )}
 
       <Campo
-        label="Lugar"
+        label="Lugar *"
         value={lugar}
-        onChangeText={setLugar}
+        onChangeText={t => {
+          setLugar(t);
+          limpiar('lugar');
+        }}
+        error={errores.lugar}
         left={<TextInput.Icon icon="map-marker-outline" />}
       />
+      {errores.lugar && (
+        <HelperText type="error" style={styles.error}>
+          Indica dónde fue
+        </HelperText>
+      )}
+
       <Campo
         label="Fecha"
         value={fecha}
@@ -227,20 +298,34 @@ export default function FormularioAviso({
         left={<TextInput.Icon icon="calendar-blank-outline" />}
       />
 
-      {/* Campos que cambian según el tipo */}
       {tipo === 'Encontrado' ? (
         <>
           <SelectorUbicacion valor={ubicacion} onCambiar={setUbicacion} />
+
           <Campo
-            label="Pregunta de verificación"
+            label="Pregunta de verificación *"
             value={pregunta}
-            onChangeText={setPregunta}
+            onChangeText={t => {
+              setPregunta(t);
+              limpiar('pregunta');
+            }}
+            error={errores.pregunta}
             left={<TextInput.Icon icon="lock-outline" />}
           />
+          {errores.pregunta && (
+            <HelperText type="error" style={styles.error}>
+              Escribe una pregunta para el dueño
+            </HelperText>
+          )}
+
           <Campo
-            label="Respuesta (oculta)"
+            label="Respuesta (oculta) *"
             value={respuesta}
-            onChangeText={setRespuesta}
+            onChangeText={t => {
+              setRespuesta(t);
+              limpiar('respuesta');
+            }}
+            error={errores.respuesta}
             secureTextEntry={!verRespuesta}
             left={<TextInput.Icon icon="key-outline" />}
             right={
@@ -250,28 +335,44 @@ export default function FormularioAviso({
               />
             }
           />
-          <Text style={styles.ayuda}>
-            Solo el dueño debería conocer esta respuesta
-          </Text>
+          {errores.respuesta ? (
+            <HelperText type="error" style={styles.error}>
+              Escribe la respuesta correcta
+            </HelperText>
+          ) : (
+            <Text style={styles.ayuda}>
+              Solo el dueño debería conocer esta respuesta
+            </Text>
+          )}
         </>
       ) : (
         <>
           <Campo
-            label="Señas particulares"
+            label="Señas particulares *"
             value={senas}
-            onChangeText={setSenas}
+            onChangeText={t => {
+              setSenas(t);
+              limpiar('senas');
+            }}
+            error={errores.senas}
             multiline
             numberOfLines={3}
             left={<TextInput.Icon icon="text-box-search-outline" />}
           />
-          <Text style={styles.ayuda}>Detalles que ayuden a reconocerlo</Text>
+          {errores.senas ? (
+            <HelperText type="error" style={styles.error}>
+              Describe algo que ayude a reconocerlo
+            </HelperText>
+          ) : (
+            <Text style={styles.ayuda}>Detalles que ayuden a reconocerlo</Text>
+          )}
         </>
       )}
 
       <BotonGradiente
         texto={textoBoton}
         icono={iconoBoton}
-        onPress={onGuardar}
+        onPress={guardar}
         style={styles.boton}
       />
       {children}
@@ -280,7 +381,7 @@ export default function FormularioAviso({
 }
 
 const styles = StyleSheet.create({
-  contenido: { padding: 20, gap: 14, paddingBottom: 40 },
+  contenido: { padding: 20, gap: 14 },
   subirFoto: {
     height: 150,
     borderRadius: 20,
@@ -344,5 +445,6 @@ const styles = StyleSheet.create({
     marginTop: -8,
     marginLeft: 4,
   },
+  error: { marginTop: -14 },
   boton: { marginTop: 8 },
 });
