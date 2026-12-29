@@ -67,6 +67,20 @@ export default function PerfilScreen() {
           right={p => <List.Icon {...p} icon="chevron-right" />}
           onPress={() => navigation.navigate('Api')}
         />
+
+        <List.Item
+          title="Secretos y configuración"
+          description="SharedPreferences · DataStore · Encrypted"
+          left={p => (
+            <List.Icon
+              {...p}
+              icon="shield-key-outline"
+              color={colores.fucsia}
+            />
+          )}
+          right={p => <List.Icon {...p} icon="chevron-right" />}
+          onPress={() => navigation.navigate('Secretos')}
+        />
       </View>
 
       <View style={styles.seccion}>

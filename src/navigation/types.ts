@@ -15,4 +15,5 @@ export type RootStackParamList = {
   EditarAviso: { id: string };
   Reportar: { id: string };
   Api: undefined;
+  Secretos: undefined;
 };
