@@ -11,6 +11,8 @@ import { RootStackParamList } from '../navigation/types';
 import { Aviso } from '../constants/datos';
 import { useAvisos } from '../context/AvisosContext';
 
+import InterruptorOrigen from '../components/InterruptorOrigen';
+
 type TipoDialogo = 'eliminar' | 'hallazgo' | 'solicitud' | null;
 
 export default function MisAvisosScreen() {
@@ -61,7 +63,9 @@ export default function MisAvisosScreen() {
       <Encabezado
         titulo="Mis avisos"
         subtitulo={`${lista.length} avisos activos`}
-      />
+      >
+        <InterruptorOrigen />
+      </Encabezado>
 
       <FlatList
         data={lista}

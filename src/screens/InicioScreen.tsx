@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, FlatList, StyleSheet } from 'react-native';
+import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { Chip, FAB, IconButton } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -9,6 +9,8 @@ import { colores } from '../constants/colores';
 import { RootStackParamList } from '../navigation/types';
 import { Estado } from '../constants/datos';
 import { useAvisos } from '../context/AvisosContext';
+
+import InterruptorOrigen from '../components/InterruptorOrigen';
 
 type Filtro = 'Todos' | Estado;
 const filtros: Filtro[] = ['Todos', 'Perdido', 'Encontrado'];
@@ -36,6 +38,7 @@ export default function InicioScreen() {
           />
         }
       >
+        <InterruptorOrigen />
         <View style={styles.chips}>
           {filtros.map(f => {
             const activo = filtro === f;
@@ -59,6 +62,9 @@ export default function InicioScreen() {
         data={lista}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.lista}
+        ListEmptyComponent={
+          <Text style={styles.vacio}>No hay avisos en esta base de datos</Text>
+        }
         renderItem={({ item }) => (
           <AvisoCard
             aviso={item}
@@ -100,4 +106,5 @@ const styles = StyleSheet.create({
     backgroundColor: colores.primario,
     borderRadius: 18,
   },
+  vacio: { textAlign: 'center', color: colores.textoSuave, marginTop: 60 },
 });
