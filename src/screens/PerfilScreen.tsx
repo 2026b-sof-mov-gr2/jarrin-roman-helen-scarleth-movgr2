@@ -5,6 +5,10 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colores, degradado } from '../constants/colores';
 
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/types';
+
 const estadisticas = [
   { numero: '2', texto: 'Avisos activos', color: colores.primario },
   { numero: '3', texto: 'Objetos devueltos', color: colores.encontrado },
@@ -13,6 +17,8 @@ const estadisticas = [
 
 export default function PerfilScreen() {
   const insets = useSafeAreaInsets();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [notificaciones, setNotificaciones] = useState(true);
 
   return (
@@ -44,6 +50,23 @@ export default function PerfilScreen() {
             <Text style={styles.etiqueta}>{e.texto}</Text>
           </View>
         ))}
+      </View>
+
+      <Text style={styles.tituloGrupo}>Herramientas del taller</Text>
+      <View style={styles.seccion}>
+        <List.Item
+          title="Prueba de API"
+          description="GET y PUT a JSONPlaceholder"
+          left={p => (
+            <List.Icon
+              {...p}
+              icon="cloud-sync-outline"
+              color={colores.primario}
+            />
+          )}
+          right={p => <List.Icon {...p} icon="chevron-right" />}
+          onPress={() => navigation.navigate('Api')}
+        />
       </View>
 
       <View style={styles.seccion}>
@@ -140,4 +163,12 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   salir: { color: colores.perdido },
+  tituloGrupo: {
+    marginHorizontal: 24,
+    marginTop: 20,
+    marginBottom: -8,
+    fontSize: 13,
+    fontWeight: '700',
+    color: colores.textoSuave,
+  },
 });
