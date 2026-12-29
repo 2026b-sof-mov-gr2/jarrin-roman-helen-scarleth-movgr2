@@ -16,4 +16,5 @@ export type RootStackParamList = {
   Reportar: { id: string };
   Api: undefined;
   Secretos: undefined;
+  Intents: { pestana?: 'salientes' | 'entrantes' } | undefined;
 };

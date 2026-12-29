@@ -11,6 +11,7 @@ import EditarAvisoScreen from '../screens/EditarAvisoScreen';
 import ReportarScreen from '../screens/ReportarScreen';
 import ApiScreen from '../screens/ApiScreen';
 import SecretosScreen from '../screens/SecretosScreen';
+import IntentsScreen from '../screens/IntentsScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -32,6 +33,7 @@ export default function AppNavigator() {
       <Stack.Screen name="Reportar" component={ReportarScreen} />
       <Stack.Screen name="Api" component={ApiScreen} />
       <Stack.Screen name="Secretos" component={SecretosScreen} />
+      <Stack.Screen name="Intents" component={IntentsScreen} />
     </Stack.Navigator>
   );
 }

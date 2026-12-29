@@ -81,6 +81,20 @@ export default function PerfilScreen() {
           right={p => <List.Icon {...p} icon="chevron-right" />}
           onPress={() => navigation.navigate('Secretos')}
         />
+
+        <List.Item
+          title="Intents nativos"
+          description="Marcador · Cámara · Compartir"
+          left={p => (
+            <List.Icon
+              {...p}
+              icon="swap-horizontal-circle-outline"
+              color="#D9480F"
+            />
+          )}
+          right={p => <List.Icon {...p} icon="chevron-right" />}
+          onPress={() => navigation.navigate('Intents')}
+        />
       </View>
 
       <View style={styles.seccion}>
