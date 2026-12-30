@@ -1,0 +1,25 @@
+﻿--------- beginning of main
+12-30 15:32:30.953 D/CicloVida(16759): [#1] onCreate (sin Bundle)
+12-30 15:32:30.955 D/CicloVida(16759): [#1] onStart
+12-30 15:32:30.964 D/CicloVida(16759): [#1] onResume
+12-30 15:32:33.534 I/ReactNativeJS(16759): Running "ContadorCicloVida" with {"rootTag":1,"initialProps":{},"fabric":true}
+12-30 15:32:33.789 I/ReactNativeJS(16759): [JS] componente montado
+12-30 15:32:33.790 I/ReactNativeJS(16759): [JS] orientacion: horizontal
+12-30 15:32:33.790 I/ReactNativeJS(16759): [JS] count = 0
+12-30 15:32:33.807 I/ReactNativeJS(16759): [JS] AppState: active
+12-30 15:32:49.321 D/CicloVida(16759): [#1] onConfigurationChanged (vertical)
+12-30 15:32:49.348 I/ReactNativeJS(16759): [JS] orientacion: vertical
+12-30 15:35:23.775 I/ReactNativeJS(16759): [JS] count = 1
+12-30 15:35:24.589 I/ReactNativeJS(16759): [JS] count = 2
+12-30 15:35:24.889 I/ReactNativeJS(16759): [JS] count = 3
+12-30 15:35:25.172 I/ReactNativeJS(16759): [JS] count = 4
+12-30 15:35:25.438 I/ReactNativeJS(16759): [JS] count = 5
+12-30 15:35:25.655 I/ReactNativeJS(16759): [JS] count = 6
+12-30 15:35:26.422 I/ReactNativeJS(16759): [JS] count = 7
+12-30 15:35:26.805 I/ReactNativeJS(16759): [JS] count = 8
+12-30 15:35:27.421 I/ReactNativeJS(16759): [JS] count = 9
+12-30 15:35:28.022 I/ReactNativeJS(16759): [JS] count = 10
+12-30 15:36:01.995 D/CicloVida(16759): [#1] onConfigurationChanged (horizontal)
+12-30 15:36:02.064 I/ReactNativeJS(16759): [JS] orientacion: horizontal
+12-30 15:36:26.635 D/CicloVida(16759): [#1] onConfigurationChanged (vertical)
+12-30 15:36:26.740 I/ReactNativeJS(16759): [JS] orientacion: vertical

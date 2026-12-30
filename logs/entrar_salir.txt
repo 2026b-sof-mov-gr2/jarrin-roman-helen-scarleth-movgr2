@@ -1,0 +1,43 @@
+12-30 15:20:51.505 D/CicloVida(15324): [#1] onPause
+12-30 15:20:51.509 I/ReactNativeJS(15324): [JS] AppState: background
+12-30 15:20:51.705 D/CicloVida(15324): [#1] onStop
+12-30 15:20:51.705 D/CicloVida(15324): [#1] onSaveInstanceState
+12-30 15:20:57.449 D/CicloVida(15846): [#1] onCreate (con Bundle)
+12-30 15:20:57.456 D/CicloVida(15846): [#1] onStart
+12-30 15:20:57.459 D/CicloVida(15846): [#1] onRestoreInstanceState
+12-30 15:20:57.470 D/CicloVida(15846): [#1] onResume
+12-30 15:21:00.524 I/ReactNativeJS(15846): Running "ContadorCicloVida" with {"rootTag":1,"initialProps":{},"fabric":true}
+12-30 15:21:01.794 I/ReactNativeJS(15846): [JS] componente montado
+12-30 15:21:01.807 I/ReactNativeJS(15846): [JS] orientacion: vertical
+12-30 15:21:01.807 I/ReactNativeJS(15846): [JS] count = 0
+12-30 15:21:01.862 I/ReactNativeJS(15846): [JS] AppState: active
+12-30 15:21:06.458 I/ReactNativeJS(15846): [JS] count = 1
+12-30 15:21:07.112 I/ReactNativeJS(15846): [JS] count = 2
+12-30 15:21:08.026 I/ReactNativeJS(15846): [JS] count = 3
+12-30 15:22:00.758 D/CicloVida(15846): [#1] onPause
+12-30 15:22:00.767 I/ReactNativeJS(15846): [JS] AppState: background
+12-30 15:22:00.924 D/CicloVida(15846): [#1] onStop
+12-30 15:22:00.927 D/CicloVida(15846): [#1] onSaveInstanceState
+12-30 15:22:05.807 W/ReactNativeJS(15846): Cannot connect to Metro.
+12-30 15:22:05.807 W/ReactNativeJS(15846): 
+12-30 15:22:05.807 W/ReactNativeJS(15846): Try the following to fix the issue:
+12-30 15:22:05.807 W/ReactNativeJS(15846): - Ensure that Metro is running and available on the same network
+12-30 15:22:05.807 W/ReactNativeJS(15846): - Ensure that your device/emulator is connected to your machine and has USB debugging enabled - run 'adb devices' to see a list of connected devices
+12-30 15:22:05.807 W/ReactNativeJS(15846): - If you're on a physical device connected to the same machine, run 'adb reverse tcp:8081 tcp:8081' to forward requests from your device
+12-30 15:22:05.807 W/ReactNativeJS(15846): - If your device is on the same Wi-Fi network, set 'Debug server host & port for device' in 'Dev settings' to your machine's IP address and the port of the local dev server - e.g. 10.0.1.1:8081
+12-30 15:22:05.807 W/ReactNativeJS(15846): 
+12-30 15:22:05.807 W/ReactNativeJS(15846): URL: 10.0.2.2:8082
+12-30 15:22:05.807 W/ReactNativeJS(15846): 
+12-30 15:22:05.807 W/ReactNativeJS(15846): Error: undefined
+12-30 15:22:24.297 D/CicloVida(15846): [#1] onRestart
+12-30 15:22:24.300 D/CicloVida(15846): [#1] onStart
+12-30 15:22:24.308 D/CicloVida(15846): [#1] onResume
+12-30 15:22:24.326 I/ReactNativeJS(15846): [JS] AppState: active
+12-30 15:22:32.900 D/CicloVida(15846): [#1] onPause
+12-30 15:22:32.911 I/ReactNativeJS(15846): [JS] AppState: background
+12-30 15:22:34.493 D/CicloVida(15846): [#1] onStop
+12-30 15:22:34.493 D/CicloVida(15846): [#1] onSaveInstanceState
+12-30 15:23:09.312 D/CicloVida(15846): [#1] onRestart
+12-30 15:23:09.312 D/CicloVida(15846): [#1] onStart
+12-30 15:23:09.322 D/CicloVida(15846): [#1] onResume
+12-30 15:23:09.323 I/ReactNativeJS(15846): [JS] AppState: active
