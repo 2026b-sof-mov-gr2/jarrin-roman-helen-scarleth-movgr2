@@ -1,0 +1,15 @@
+﻿--------- beginning of main
+12-30 15:46:52.060 D/CicloVida(18345): [#1] onPause
+12-30 15:46:52.061 I/ReactNativeJS(18345): [JS] AppState: background
+12-30 15:46:52.232 D/CicloVida(18345): [#1] onStop
+12-30 15:46:52.232 D/CicloVida(18345): [#1] onSaveInstanceState
+12-30 15:46:52.244 D/CicloVida(18345): [#1] onDestroy
+12-30 15:46:52.263 I/ReactNativeJS(18345): [JS] componente desmontado
+12-30 15:46:52.861 D/CicloVida(18345): [#2] onCreate (con Bundle)
+12-30 15:46:52.862 D/CicloVida(18345): [#2] onStart
+12-30 15:46:52.862 D/CicloVida(18345): [#2] onRestoreInstanceState
+12-30 15:46:52.865 I/ReactNativeJS(18345): Running "ContadorCicloVida" with {"rootTag":11,"initialProps":{},"fabric":true}
+12-30 15:46:52.877 D/CicloVida(18345): [#2] onResume
+12-30 15:46:55.407 I/ReactNativeJS(18345): [JS] componente montado
+12-30 15:46:55.408 I/ReactNativeJS(18345): [JS] orientacion: horizontal
+12-30 15:46:55.408 I/ReactNativeJS(18345): [JS] count = 0
