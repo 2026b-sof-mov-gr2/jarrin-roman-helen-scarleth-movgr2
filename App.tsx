@@ -1,9 +1,21 @@
-import React, { useState } from 'react';
-import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  AppState,
+  Pressable,
+  StatusBar,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+
+function registrar(evento: string) {
+  console.log(`[JS] ${evento}`);
+}
 
 function App() {
   return (
@@ -16,7 +28,33 @@ function App() {
 
 function Contador() {
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const orientacion = width > height ? 'horizontal' : 'vertical';
   const [count, setCount] = useState(0);
+
+  // Montaje y desmontaje: lo mas parecido a onCreate y onDestroy.
+  useEffect(() => {
+    registrar('componente montado');
+    return () => registrar('componente desmontado');
+  }, []);
+
+  // Primer y segundo plano: lo mas parecido a onResume y onPause.
+  useEffect(() => {
+    const suscripcion = AppState.addEventListener('change', estado => {
+      registrar(`AppState: ${estado}`);
+    });
+    return () => suscripcion.remove();
+  }, []);
+
+  // Se ejecuta al inicio y cada vez que cambia la orientacion.
+  useEffect(() => {
+    registrar(`orientacion: ${orientacion}`);
+  }, [orientacion]);
+
+  // Se ejecuta al inicio y cada vez que cambia el contador.
+  useEffect(() => {
+    registrar(`count = ${count}`);
+  }, [count]);
 
   const incrementar = () => {
     setCount(valorAnterior => valorAnterior + 1);

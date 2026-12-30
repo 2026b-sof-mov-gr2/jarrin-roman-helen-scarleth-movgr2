@@ -11,11 +11,14 @@ class MainActivity : ReactActivity() {
 
   companion object {
     private const val TAG = "CicloVida"
+
+    // Cuantas Activities se han creado en este proceso.
+    private var totalInstancias = 0
   }
 
-  // Numero que identifica a esta instancia de la Activity.
-  // Si cambia al girar, Android destruyo la anterior y creo una nueva.
-  private val idInstancia = Integer.toHexString(System.identityHashCode(this))
+  // #1 es la primera Activity del proceso, #2 la segunda, etc.
+  // Si aumenta al girar, Android destruyo la anterior y creo una nueva.
+  private val idInstancia = "#${++totalInstancias}"
 
   private fun registrar(evento: String) {
     Log.d(TAG, "[$idInstancia] $evento")
