@@ -1,0 +1,10 @@
+﻿--------- beginning of main
+12-30 17:21:17.547 D/CicloVida( 7344): [#1] onCreate (con Bundle, count = 10)
+12-30 17:21:17.552 D/CicloVida( 7344): [#1] onStart
+12-30 17:21:17.555 D/CicloVida( 7344): [#1] onRestoreInstanceState (Bundle trae count = 10)
+12-30 17:21:17.556 D/CicloVida( 7344): [#1] onResume
+12-30 17:21:19.114 I/ReactNativeJS( 7344): Running "ContadorCicloVida" with {"rootTag":1,"initialProps":{"countInicial":10},"fabric":true}
+12-30 17:21:19.320 I/ReactNativeJS( 7344): [JS] componente montado
+12-30 17:21:19.322 I/ReactNativeJS( 7344): [JS] orientacion: vertical
+12-30 17:21:19.322 I/ReactNativeJS( 7344): [JS] count = 10
+12-30 17:21:19.334 I/ReactNativeJS( 7344): [JS] AppState: active

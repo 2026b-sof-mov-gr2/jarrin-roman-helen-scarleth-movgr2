@@ -1,0 +1,58 @@
+﻿--------- beginning of main
+12-30 17:14:13.210 D/CicloVida( 5061): [#1] onPause
+12-30 17:14:13.222 I/ReactNativeJS( 5061): [JS] AppState: background
+12-30 17:14:13.238 D/CicloVida( 5061): [#1] onStop
+12-30 17:14:13.240 D/CicloVida( 5061): [#1] onSaveInstanceState (guardado count = 10)
+12-30 17:14:13.245 D/CicloVida( 5061): [#1] onDestroy
+12-30 17:14:13.263 I/ReactNativeJS( 5061): [JS] componente desmontado
+12-30 17:14:13.317 D/CicloVida( 5061): [#2] onCreate (con Bundle, count = 10)
+12-30 17:14:13.319 D/CicloVida( 5061): [#2] onStart
+12-30 17:14:13.320 D/CicloVida( 5061): [#2] onRestoreInstanceState (Bundle trae count = 10)
+12-30 17:14:13.320 I/ReactNativeJS( 5061): Running "ContadorCicloVida" with {"rootTag":11,"initialProps":{"countInicial":10},"fabric":true}
+12-30 17:14:13.346 D/CicloVida( 5061): [#2] onResume
+12-30 17:14:13.552 I/ReactNativeJS( 5061): [JS] componente montado
+12-30 17:14:13.552 I/ReactNativeJS( 5061): [JS] orientacion: horizontal
+12-30 17:14:13.553 I/ReactNativeJS( 5061): [JS] count = 10
+12-30 17:14:20.050 D/CicloVida( 5061): [#2] onPause
+12-30 17:14:20.054 I/ReactNativeJS( 5061): [JS] AppState: background
+12-30 17:14:20.074 D/CicloVida( 5061): [#2] onStop
+12-30 17:14:20.075 D/CicloVida( 5061): [#2] onSaveInstanceState (guardado count = 10)
+12-30 17:14:20.082 D/CicloVida( 5061): [#2] onDestroy
+12-30 17:14:20.107 I/ReactNativeJS( 5061): [JS] componente desmontado
+12-30 17:14:20.137 D/CicloVida( 5061): [#3] onCreate (con Bundle, count = 10)
+12-30 17:14:20.138 D/CicloVida( 5061): [#3] onStart
+12-30 17:14:20.138 D/CicloVida( 5061): [#3] onRestoreInstanceState (Bundle trae count = 10)
+12-30 17:14:20.139 I/ReactNativeJS( 5061): Running "ContadorCicloVida" with {"rootTag":21,"initialProps":{"countInicial":10},"fabric":true}
+12-30 17:14:20.157 D/CicloVida( 5061): [#3] onResume
+12-30 17:14:20.426 I/ReactNativeJS( 5061): [JS] componente montado
+12-30 17:14:20.427 I/ReactNativeJS( 5061): [JS] orientacion: vertical
+12-30 17:14:20.427 I/ReactNativeJS( 5061): [JS] count = 10
+12-30 17:14:32.491 D/CicloVida( 5061): [#3] onPause
+12-30 17:14:32.522 I/ReactNativeJS( 5061): [JS] AppState: background
+12-30 17:14:32.566 D/CicloVida( 5061): [#3] onStop
+12-30 17:14:32.566 D/CicloVida( 5061): [#3] onSaveInstanceState (guardado count = 10)
+12-30 17:14:32.567 D/CicloVida( 5061): [#3] onDestroy
+12-30 17:14:32.591 I/ReactNativeJS( 5061): [JS] componente desmontado
+12-30 17:14:32.592 D/CicloVida( 5061): [#4] onCreate (con Bundle, count = 10)
+12-30 17:14:32.593 D/CicloVida( 5061): [#4] onStart
+12-30 17:14:32.593 D/CicloVida( 5061): [#4] onRestoreInstanceState (Bundle trae count = 10)
+12-30 17:14:32.604 I/ReactNativeJS( 5061): Running "ContadorCicloVida" with {"rootTag":31,"initialProps":{"countInicial":10},"fabric":true}
+12-30 17:14:32.610 D/CicloVida( 5061): [#4] onResume
+12-30 17:14:32.795 I/ReactNativeJS( 5061): [JS] componente montado
+12-30 17:14:32.795 I/ReactNativeJS( 5061): [JS] orientacion: horizontal
+12-30 17:14:32.795 I/ReactNativeJS( 5061): [JS] count = 10
+12-30 17:14:44.297 D/CicloVida( 5061): [#4] onPause
+12-30 17:14:44.315 I/ReactNativeJS( 5061): [JS] AppState: background
+12-30 17:14:44.325 D/CicloVida( 5061): [#4] onStop
+12-30 17:14:44.325 D/CicloVida( 5061): [#4] onSaveInstanceState (guardado count = 10)
+12-30 17:14:44.326 D/CicloVida( 5061): [#4] onDestroy
+12-30 17:14:44.353 D/CicloVida( 5061): [#5] onCreate (con Bundle, count = 10)
+12-30 17:14:44.356 D/CicloVida( 5061): [#5] onStart
+12-30 17:14:44.356 D/CicloVida( 5061): [#5] onRestoreInstanceState (Bundle trae count = 10)
+12-30 17:14:44.361 D/CicloVida( 5061): [#5] onResume
+12-30 17:14:44.362 I/ReactNativeJS( 5061): Running "ContadorCicloVida" with {"rootTag":41,"initialProps":{"countInicial":10},"fabric":true}
+12-30 17:14:44.362 I/ReactNativeJS( 5061): [JS] AppState: active
+12-30 17:14:44.363 I/ReactNativeJS( 5061): [JS] componente desmontado
+12-30 17:14:44.516 I/ReactNativeJS( 5061): [JS] componente montado
+12-30 17:14:44.516 I/ReactNativeJS( 5061): [JS] orientacion: vertical
+12-30 17:14:44.516 I/ReactNativeJS( 5061): [JS] count = 10

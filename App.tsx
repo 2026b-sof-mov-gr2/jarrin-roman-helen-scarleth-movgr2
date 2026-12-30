@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   AppState,
+  NativeModules,
   Pressable,
   StatusBar,
   StyleSheet,
@@ -13,24 +14,34 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 
+// Modulo propio escrito en Kotlin (EstadoInstanciaModule.kt).
+const { EstadoInstancia } = NativeModules as {
+  EstadoInstancia: { guardarCount(valor: number): void };
+};
+
+type Props = {
+  // Valor que MainActivity recupero del Bundle (0 si no habia ninguno).
+  countInicial?: number;
+};
+
 function registrar(evento: string) {
   console.log(`[JS] ${evento}`);
 }
 
-function App() {
+function App({ countInicial = 0 }: Props) {
   return (
     <SafeAreaProvider>
       <StatusBar barStyle="dark-content" />
-      <Contador />
+      <Contador countInicial={countInicial} />
     </SafeAreaProvider>
   );
 }
 
-function Contador() {
+function Contador({ countInicial }: { countInicial: number }) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const orientacion = width > height ? 'horizontal' : 'vertical';
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(countInicial);
 
   // Montaje y desmontaje: lo mas parecido a onCreate y onDestroy.
   useEffect(() => {
@@ -51,9 +62,11 @@ function Contador() {
     registrar(`orientacion: ${orientacion}`);
   }, [orientacion]);
 
-  // Se ejecuta al inicio y cada vez que cambia el contador.
+  // Se ejecuta al inicio y cada vez que cambia el contador:
+  // envia el valor a Kotlin para que MainActivity lo guarde en el Bundle.
   useEffect(() => {
     registrar(`count = ${count}`);
+    EstadoInstancia.guardarCount(count);
   }, [count]);
 
   const incrementar = () => {
