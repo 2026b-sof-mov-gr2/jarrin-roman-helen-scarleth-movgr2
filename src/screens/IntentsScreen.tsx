@@ -1,4 +1,4 @@
-import React, { ReactNode, useState } from 'react';
+import React, { ReactNode, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -24,6 +24,7 @@ import { colores } from '../constants/colores';
 import { RootStackParamList } from '../navigation/types';
 
 import { launchCamera } from 'react-native-image-picker';
+import { useCompartido } from '../context/CompartidoContext';
 
 type Pestana = 'salientes' | 'entrantes';
 
@@ -81,6 +82,14 @@ export default function IntentsScreen() {
   } | null>(null);
   const [esperandoCamara, setEsperandoCamara] = useState(false);
   const [mensaje, setMensaje] = useState('');
+  const { recibido, limpiar } = useCompartido();
+
+  /* Si llega un dato con la pantalla ya abierta, cambia a la pestaña Entrantes */
+  useEffect(() => {
+    if (route.params?.pestana) {
+      setPestana(route.params.pestana);
+    }
+  }, [route.params]);
 
   /* ---------- Panel 1: Llamador misterioso (ACTION_DIAL) ---------- */
   const iniciarDial = async () => {
@@ -304,45 +313,127 @@ export default function IntentsScreen() {
           </>
         ) : (
           <View style={styles.panel}>
-            <View style={styles.estado}>
+            {/* Estado */}
+            <View
+              style={[
+                styles.estado,
+                recibido && {
+                  backgroundColor:
+                    (recibido.tipo === 'texto'
+                      ? COLOR_SALIENTE
+                      : COLOR_ENTRANTE) + '14',
+                },
+              ]}
+            >
               <View
-                style={[styles.punto, { backgroundColor: colores.aviso }]}
+                style={[
+                  styles.punto,
+                  {
+                    backgroundColor: recibido
+                      ? colores.encontrado
+                      : colores.aviso,
+                  },
+                ]}
               />
-              <Text style={styles.textoEstado}>
-                Estado: Esperando datos externos…
-              </Text>
+              <View style={styles.textosEstado}>
+                <Text style={styles.textoEstado}>
+                  {!recibido
+                    ? 'Estado: Esperando datos externos…'
+                    : recibido.tipo === 'texto'
+                    ? 'Estado: Texto recibido de otra app'
+                    : 'Estado: Imagen recibida de otra app'}
+                </Text>
+                {recibido && (
+                  <Text style={styles.detalleEstado}>
+                    {recibido.origen} · {recibido.hora}
+                  </Text>
+                )}
+              </View>
             </View>
 
+            {/* Caso Texto */}
             <Text style={styles.etiqueta}>Texto recibido · text/plain</Text>
             <View style={styles.cajaTexto}>
-              <Text style={styles.placeholder}>
-                [ Aquí aparecerá el texto compartido ]
-              </Text>
+              {recibido?.tipo === 'texto' ? (
+                <Text style={styles.textoRecibido} selectable>
+                  {recibido.texto}
+                </Text>
+              ) : recibido?.tipo === 'imagen' ? (
+                <View style={styles.binario}>
+                  <Icon
+                    name="file-image-outline"
+                    size={20}
+                    color={COLOR_ENTRANTE}
+                  />
+                  <Text style={styles.textoBinario}>
+                    El dato actual es un archivo binario ({recibido.mime})
+                  </Text>
+                </View>
+              ) : (
+                <Text style={styles.placeholder}>
+                  [ Aquí aparecerá el texto compartido ]
+                </Text>
+              )}
             </View>
 
+            {/* Caso Imagen */}
             <Text style={styles.etiqueta}>Imagen recibida · image/*</Text>
-            <View style={styles.contenedorImagen}>
-              <Icon
-                name="image-multiple-outline"
-                size={40}
-                color={colores.textoSuave}
-              />
-              <Text style={styles.textoMiniatura}>
-                Contenedor dinámico para imagen recibida
-              </Text>
+            <View
+              style={[
+                styles.contenedorImagen,
+                recibido?.tipo === 'imagen' && styles.contenedorConImagen,
+              ]}
+            >
+              {recibido?.tipo === 'imagen' ? (
+                <Image
+                  source={{ uri: recibido.uri }}
+                  style={styles.imagenRecibida}
+                  resizeMode="cover"
+                />
+              ) : (
+                <>
+                  <Icon
+                    name="image-multiple-outline"
+                    size={40}
+                    color={colores.textoSuave}
+                  />
+                  <Text style={styles.textoMiniatura}>
+                    {recibido?.tipo === 'texto'
+                      ? 'Sin imagen: el dato actual es texto'
+                      : 'Contenedor dinámico para imagen recibida'}
+                  </Text>
+                </>
+              )}
             </View>
+            {recibido?.tipo === 'imagen' && (
+              <Text style={styles.uri} selectable>
+                {recibido.uri}
+              </Text>
+            )}
 
-            <View style={styles.instrucciones}>
-              <Icon
-                name="share-variant-outline"
-                size={18}
-                color={COLOR_ENTRANTE}
-              />
-              <Text style={styles.textoInstrucciones}>
-                Comparte un enlace desde Chrome o una foto desde la Galería y
-                elige Objetos Perdidos.
-              </Text>
-            </View>
+            {recibido ? (
+              <Button
+                mode="outlined"
+                icon="broom"
+                onPress={limpiar}
+                textColor={COLOR_ENTRANTE}
+                style={[styles.boton, { borderColor: COLOR_ENTRANTE }]}
+              >
+                Limpiar y esperar otro dato
+              </Button>
+            ) : (
+              <View style={styles.instrucciones}>
+                <Icon
+                  name="share-variant-outline"
+                  size={18}
+                  color={COLOR_ENTRANTE}
+                />
+                <Text style={styles.textoInstrucciones}>
+                  Comparte un enlace desde Chrome o una foto desde la Galería y
+                  elige Objetos Perdidos.
+                </Text>
+              </View>
+            )}
           </View>
         )}
       </ScrollView>
@@ -466,4 +557,22 @@ const styles = StyleSheet.create({
     color: colores.textoSuave,
     fontFamily: 'monospace',
   },
+  textosEstado: { flex: 1 },
+  detalleEstado: {
+    fontSize: 11,
+    color: colores.textoSuave,
+    fontFamily: 'monospace',
+    marginTop: 2,
+  },
+  textoRecibido: { fontSize: 14, color: colores.texto, lineHeight: 20 },
+  binario: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  textoBinario: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLOR_ENTRANTE,
+  },
+  contenedorConImagen: { borderStyle: 'solid', borderColor: COLOR_ENTRANTE },
+  imagenRecibida: { width: '100%', height: '100%' },
+  uri: { fontSize: 11, color: colores.textoSuave, fontFamily: 'monospace' },
 });

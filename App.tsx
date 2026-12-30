@@ -6,6 +6,8 @@ import { PaperProvider, MD3LightTheme } from 'react-native-paper';
 import AppNavigator from './src/navigation/AppNavigator';
 import { colores } from './src/constants/colores';
 import { AvisosProvider } from './src/context/AvisosContext';
+import { CompartidoProvider } from './src/context/CompartidoContext';
+import { navegacionRef, alEstarListo } from './src/navigation/navegacion';
 
 const tema = {
   ...MD3LightTheme,
@@ -23,10 +25,12 @@ export default function App() {
     <SafeAreaProvider>
       <PaperProvider theme={tema}>
         <AvisosProvider>
-          <NavigationContainer>
-            <StatusBar barStyle="light-content" />
-            <AppNavigator />
-          </NavigationContainer>
+          <CompartidoProvider>
+            <NavigationContainer ref={navegacionRef} onReady={alEstarListo}>
+              <StatusBar barStyle="light-content" />
+              <AppNavigator />
+            </NavigationContainer>
+          </CompartidoProvider>
         </AvisosProvider>
       </PaperProvider>
     </SafeAreaProvider>
