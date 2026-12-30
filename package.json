@@ -19,6 +19,7 @@
     "react-native": "0.88.1",
     "react-native-default-preference": "github:BlueWallet/react-native-default-preference#6338a1f1235e4130b8cfc2dd3b53015eeff2870c",
     "react-native-encrypted-storage": "^4.0.3",
+    "react-native-image-picker": "^8.3.0",
     "react-native-linear-gradient": "^2.8.3",
     "react-native-mmkv": "^4.3.2",
     "react-native-nitro-modules": "^0.37.2",

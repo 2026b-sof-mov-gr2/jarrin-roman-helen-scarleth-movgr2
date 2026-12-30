@@ -23,6 +23,8 @@ import { Campo } from '../components/FormularioAviso';
 import { colores } from '../constants/colores';
 import { RootStackParamList } from '../navigation/types';
 
+import { launchCamera } from 'react-native-image-picker';
+
 type Pestana = 'salientes' | 'entrantes';
 
 const COLOR_SALIENTE = '#0F766E';
@@ -70,7 +72,14 @@ export default function IntentsScreen() {
   );
   const [telefono, setTelefono] = useState('');
   const [errorTelefono, setErrorTelefono] = useState('');
-  const [foto, setFoto] = useState<string | null>(null);
+  const [foto, setFoto] = useState<{
+    base64: string;
+    tipo: string;
+    ancho: number;
+    alto: number;
+    pesoKb: number;
+  } | null>(null);
+  const [esperandoCamara, setEsperandoCamara] = useState(false);
   const [mensaje, setMensaje] = useState('');
 
   /* ---------- Panel 1: Llamador misterioso (ACTION_DIAL) ---------- */
@@ -87,10 +96,56 @@ export default function IntentsScreen() {
     }
   };
 
-  /* ---------- Panel 2: Foto express (se conecta en el Paso 3) ---------- */
-  const tomarFoto = () => {
-    setFoto(null);
-    setMensaje('La cámara se conecta en el siguiente paso');
+  /* ---------- Panel 2: Foto express (ACTION_IMAGE_CAPTURE + Activity Result) ---------- */
+  const tomarFoto = async () => {
+    setEsperandoCamara(true);
+    try {
+      // La app se pausa aquí hasta que la cámara nativa devuelva el resultado
+      const resultado = await launchCamera({
+        mediaType: 'photo',
+        maxWidth: 480,
+        maxHeight: 480,
+        quality: 0.7,
+        includeBase64: true,
+        saveToPhotos: false,
+      });
+
+      if (resultado.didCancel) {
+        setMensaje('Captura cancelada: la cámara devolvió RESULT_CANCELED');
+        return;
+      }
+      if (resultado.errorCode) {
+        setMensaje(
+          resultado.errorCode === 'camera_unavailable'
+            ? 'Este dispositivo no tiene cámara disponible'
+            : resultado.errorCode === 'permission'
+            ? 'Falta el permiso de cámara'
+            : `Error de la cámara: ${
+                resultado.errorMessage ?? resultado.errorCode
+              }`,
+        );
+        return;
+      }
+
+      const imagen = resultado.assets?.[0];
+      if (!imagen?.base64) {
+        setMensaje('La cámara no devolvió una imagen');
+        return;
+      }
+
+      setFoto({
+        base64: imagen.base64,
+        tipo: imagen.type ?? 'image/jpeg',
+        ancho: imagen.width ?? 0,
+        alto: imagen.height ?? 0,
+        pesoKb: Math.round((imagen.fileSize ?? 0) / 1024),
+      });
+      setMensaje('Foto recibida: RESULT_OK');
+    } catch {
+      setMensaje('No se pudo abrir la cámara');
+    } finally {
+      setEsperandoCamara(false);
+    }
   };
 
   return (
@@ -190,10 +245,14 @@ export default function IntentsScreen() {
               color={COLOR_ENTRANTE}
             >
               <View style={styles.filaFoto}>
-                <View style={styles.miniatura}>
+                <View
+                  style={[styles.miniatura, foto && styles.miniaturaConFoto]}
+                >
                   {foto ? (
                     <Image
-                      source={{ uri: foto }}
+                      source={{
+                        uri: `data:${foto.tipo};base64,${foto.base64}`,
+                      }}
                       style={styles.imagenMiniatura}
                     />
                   ) : (
@@ -212,16 +271,33 @@ export default function IntentsScreen() {
                     mode="contained"
                     icon="camera"
                     onPress={tomarFoto}
+                    loading={esperandoCamara}
+                    disabled={esperandoCamara}
                     buttonColor={COLOR_ENTRANTE}
                     style={styles.boton}
                     contentStyle={styles.contenidoBoton}
                   >
-                    Tomar foto
+                    {foto ? 'Otra foto' : 'Tomar foto'}
                   </Button>
-                  <Text style={styles.ayuda}>
-                    La app se pausa, abre la cámara y espera el resultado
-                    (Activity Result).
-                  </Text>
+                  {foto ? (
+                    <View style={styles.datosFoto}>
+                      <Text style={styles.datoFoto}>
+                        ✓ Activity Result: RESULT_OK
+                      </Text>
+                      <Text style={styles.datoFoto}>
+                        {foto.ancho} × {foto.alto} px · {foto.pesoKb} KB
+                      </Text>
+                      <Text style={styles.datoFoto}>
+                        {foto.base64.length.toLocaleString()} caracteres base64
+                      </Text>
+                    </View>
+                  ) : (
+                    <Text style={styles.ayuda}>
+                      {esperandoCamara
+                        ? 'App en pausa, esperando el resultado de la cámara…'
+                        : 'La app se pausa, abre la cámara y espera el resultado (Activity Result).'}
+                    </Text>
+                  )}
                 </View>
               </View>
             </Panel>
@@ -383,4 +459,11 @@ const styles = StyleSheet.create({
   },
   textoInstrucciones: { flex: 1, fontSize: 12, color: colores.texto },
   snackbar: { backgroundColor: colores.texto, borderRadius: 14 },
+  miniaturaConFoto: { borderStyle: 'solid', borderColor: COLOR_ENTRANTE },
+  datosFoto: { gap: 2 },
+  datoFoto: {
+    fontSize: 11,
+    color: colores.textoSuave,
+    fontFamily: 'monospace',
+  },
 });
